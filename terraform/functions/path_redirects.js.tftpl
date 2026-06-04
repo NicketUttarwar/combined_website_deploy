@@ -1,0 +1,21 @@
+function handler(event) {
+  var request = event.request;
+  var uri = request.uri;
+  var redirects = {
+%{ for entry in redirects ~}
+    "${entry.path}": "${entry.url}",
+%{ endfor ~}
+  };
+  var target = redirects[uri];
+  if (target) {
+    return {
+      statusCode: 302,
+      statusDescription: "Found",
+      headers: {
+        location: { value: target },
+        "cache-control": { value: "max-age=300" },
+      },
+    };
+  }
+  return request;
+}

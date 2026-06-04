@@ -10,3 +10,5 @@ s3_bucket_name = "REPLACE_WITH_GLOBALLY_UNIQUE_BUCKET_NAME"
 # project_name = "website"
 # environment  = "prod"
 # common_tags = { Owner = "you" }
+# path_redirects = { voleon = "https://docs.google.com/presentation/d/..." }
+# path_redirects = {}  # disable all hidden redirects

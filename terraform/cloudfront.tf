@@ -36,6 +36,14 @@ resource "aws_cloudfront_distribution" "site" {
     origin_request_policy_id = data.aws_cloudfront_origin_request_policy.cors_s3.id
     viewer_protocol_policy   = "redirect-to-https"
     compress                 = true
+
+    dynamic "function_association" {
+      for_each = length(var.path_redirects) > 0 ? [1] : []
+      content {
+        event_type   = "viewer-request"
+        function_arn = aws_cloudfront_function.path_redirects[0].arn
+      }
+    }
   }
 
   # Fallback when the origin returns 403/404 so viewers still see the static error page.

@@ -21,10 +21,11 @@ This repository deploys **one static website**: a **single S3 bucket** (with **s
    - [Steps 7–10 — Terraform: phase 1 apply, ACM DNS, check script, full apply](#step-7--first-terraform-apply-phase-1-s3--acm-request-no-dns-wait)  
    - [Steps 11–12 — Network Solutions: site DNS + content](#step-11--point-your-site-dns-at-cloudfront-network-solutions)  
    - [Steps 13–14 — Invalidate and verify](#step-13--invalidate-cloudfront-caches-after-uploads)
-8. [Network Solutions: detailed DNS guide](#network-solutions-detailed-dns-guide)
-9. [Quick reference: scripts](#quick-reference-scripts)
-10. [Troubleshooting](#troubleshooting-short)
-11. [Related docs and summary checklist](#related-docs-in-this-repo)
+8. [Hidden path redirects (optional)](#hidden-path-redirects-optional)
+9. [Network Solutions: detailed DNS guide](#network-solutions-detailed-dns-guide)
+10. [Quick reference: scripts](#quick-reference-scripts)
+11. [Troubleshooting](#troubleshooting-short)
+12. [Related docs and summary checklist](#related-docs-in-this-repo)
 
 ---
 
@@ -379,6 +380,94 @@ Use **`cloudfront_distribution_id`** from **`./scripts/tf-output.sh`**. Narrower
 
 ---
 
+## Hidden path redirects (optional)
+
+Use this section **after** the main site is live (Steps 0–14). It adds **hidden URL shortcuts**—for example **`https://nicketuttarwar.com/voleon`** → an external link—without changing anything under **`combined/`**, without adding links on the public site, and without DNS or S3 sync.
+
+**How it works:** Terraform deploys a **CloudFront Function** on viewer-request. Only configured paths (e.g. **`/voleon`** and **`/voleon/`**) return a **302** redirect; all other traffic still goes to the S3 website origin unchanged.
+
+**Default redirect (in `terraform/variables.tf`):**
+
+| Path | Target |
+|------|--------|
+| `/voleon` | [Google Slides presentation](https://docs.google.com/presentation/d/1S8v_E_Xh6eX20xHJ2JYQVn-BOqMJkvoe4u5TTOtTU3g) |
+
+Redirects open in the **same browser tab** (standard HTTP redirect behavior when the URL is typed or opened directly).
+
+### Deploy the redirect (Terraform only)
+
+From the **repository root**, with AWS already authenticated (same credentials as normal Terraform runs):
+
+```bash
+./scripts/apply-path-redirects.sh
+```
+
+Type **`yes`** when **`terraform apply`** prompts you. The plan should show **add** a CloudFront function and **update** the existing distribution—nothing destroyed.
+
+**Skip the apply confirmation:**
+
+```bash
+./scripts/apply-path-redirects.sh -auto-approve
+```
+
+**Or run the steps individually:**
+
+```bash
+./scripts/tf-fmt-validate.sh
+./scripts/tf-plan.sh          # expect: add cloudfront_function, update distribution
+./scripts/tf-apply.sh         # type yes when prompted
+```
+
+No **`aws s3 sync`**, no CloudFront invalidation, and no DNS changes are required.
+
+### Verify
+
+Wait **2–5 minutes** for CloudFront to propagate, then:
+
+```bash
+./scripts/verify-path-redirects.sh
+```
+
+**Manual checks (optional):**
+
+```bash
+curl -sI https://nicketuttarwar.com/voleon | grep -iE '^(HTTP|location:)'
+curl -sI https://www.nicketuttarwar.com/voleon | grep -iE '^(HTTP|location:)'
+curl -sI https://nicketuttarwar.com/about/ | head -1   # expect HTTP/2 200
+```
+
+In a browser, **`https://nicketuttarwar.com/voleon`** should land on the Google Slides URL. Normal pages (home, about, etc.) should be unchanged.
+
+### Add, change, or remove redirects
+
+Edit **`path_redirects`** in **`config/terraform.tfvars`** (see commented example in **`config/terraform.tfvars.example`**), or rely on the default in **`terraform/variables.tf`**:
+
+```hcl
+path_redirects = {
+  voleon = "https://docs.google.com/presentation/d/1S8v_E_Xh6eX20xHJ2JYQVn-BOqMJkvoe4u5TTOtTU3g"
+}
+```
+
+To **disable all** hidden redirects:
+
+```hcl
+path_redirects = {}
+```
+
+Then re-run **`./scripts/apply-path-redirects.sh`** (or **`./scripts/tf-apply.sh`**).
+
+View configured redirects:
+
+```bash
+./scripts/tf-output.sh path_redirects
+```
+
+**What changes:** CloudFront function + distribution update; **`terraform/state/terraform.tfstate`** updates on apply (expected).
+
+**What does not change:** **`combined/`** content, site navigation, DNS, ACM, S3 bucket objects.
+
+---
+
 ## Network Solutions: detailed DNS guide
 
 Use this section together with **Step 8** (validation) and **Step 11** (website traffic).
@@ -450,6 +539,8 @@ Each run prints **`[script-name]`** lines to **stderr** (what is loading, the ex
 | `./scripts/tf-fmt-validate.sh` | `terraform fmt -recursive` then **`validate`** (does not load **`config/aws.env`**). **`terraform validate`** does not read **`.tfvars`** files; use **`tf-plan.sh`** for a full check with **`config/terraform.tfvars`**. If no tfvars file exists, sets a placeholder **`TF_VAR_s3_bucket_name`** for validate. **`--check`** runs **`fmt -check`** only (fails if formatting is needed) |
 | `./scripts/list-tagged-resources.sh` | Lists tagged resources (default region **`us-east-1`**). Override **`LIST_TAG_REGIONS`** if you use a forked multi-region setup |
 | `./scripts/run-tests.sh` | Runs **`bash -n`** on scripts, **`tf-fmt-validate --check`**, and **`combined/test_site.py`** against a local server (optional **`RUN_TERRAFORM_PLAN=1`** for **`terraform plan`** when AWS credentials exist) |
+| `./scripts/apply-path-redirects.sh` | Deploy hidden path redirects: **`tf-fmt-validate`** → **`tf-plan`** → **`tf-apply`** (see [Hidden path redirects](#hidden-path-redirects-optional)) |
+| `./scripts/verify-path-redirects.sh` | **`curl`** checks that configured redirects return **302** and **`/about/`** still returns **200** |
 
 Shared helpers live in **`scripts/lib/terraform-common.sh`**.
 
@@ -498,6 +589,7 @@ To run the site test alone with your own server: **`BASE=http://127.0.0.1:8080 p
 | `terraform` or AWS errors about region | Use **`AWS_DEFAULT_REGION=us-east-1`** and **`aws_region = "us-east-1"`** (default). This stack is single-region. |
 | Wrong bucket name or missing **`s3_bucket_name`** in plans/applies | Edit **`config/terraform.tfvars`** (or **`TF_VAR_FILE`**). Ensure **`./scripts/tf-plan.sh`** shows the intended name. |
 | Need to **remove all** stack resources after a bad run | **`./scripts/destroy-stack.sh`** (uses **`tf-plan.sh`** + **`tf-apply.sh`**); confirm the plan, or **`./scripts/destroy-stack.sh -y`** if you accept the risk |
+| Hidden path (e.g. **`/voleon`**) shows **404 page** instead of redirecting | Wait **2–5 minutes** after apply for CloudFront propagation; run **`./scripts/verify-path-redirects.sh`**. Confirm **`./scripts/tf-output.sh path_redirects`** lists the path. Re-run **`./scripts/apply-path-redirects.sh`** if the function was not applied. |
 
 ---
 

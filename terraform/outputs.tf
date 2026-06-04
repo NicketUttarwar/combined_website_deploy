@@ -43,3 +43,8 @@ output "project_tag_value" {
   description = "Default Project tag value (for list-tagged-resources.sh when TAG_VALUE is unset)."
   value       = var.project_name
 }
+
+output "path_redirects" {
+  description = "Configured hidden path redirects (segment -> target URL)."
+  value       = var.path_redirects
+}

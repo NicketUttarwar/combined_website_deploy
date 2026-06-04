@@ -46,3 +46,11 @@ variable "cloudfront_price_class" {
   description = "CloudFront price class for the distribution."
   default     = "PriceClass_100"
 }
+
+variable "path_redirects" {
+  type        = map(string)
+  description = "Optional hidden path redirects: path segment (no leading slash) -> absolute HTTPS URL."
+  default = {
+    voleon = "https://docs.google.com/presentation/d/1S8v_E_Xh6eX20xHJ2JYQVn-BOqMJkvoe4u5TTOtTU3g"
+  }
+}
