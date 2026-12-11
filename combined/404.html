@@ -2,61 +2,37 @@
 <html lang="en">
 <head>
 	<meta charset="utf-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<meta name="theme-color" content="#06060c">
-	<meta name="description" content="Page not found — Nicket Uttarwar">
-	<meta name="robots" content="noindex, nofollow">
 	<title>Page not found — Nicket Uttarwar</title>
-	<link href="/css/style.css" rel="stylesheet">
+	<meta name="robots" content="noindex">
+	<link rel="icon" href="/images/logo.png">
+	<link rel="stylesheet" href="/css/style.css">
+	<style>
+		body { background: radial-gradient(ellipse at 20% 0%, #252d52, transparent 60%), radial-gradient(ellipse at 90% 60%, #3d2a4a, transparent 60%), var(--bg-deep); min-height: 100vh; }
+		.nf { min-height: 100vh; display: grid; place-items: center; text-align: center; padding: calc(var(--nav-h) + 20px) 20px 40px; }
+		.nf h1 { font-size: clamp(6rem, 22vw, 14rem); font-weight: 800; letter-spacing: -.06em; line-height: .9; margin: 0; }
+		.nf p { color: var(--text-muted); font-size: 1.15rem; margin: 1rem 0 2rem; }
+		.nf .cta { justify-content: center; }
+	</style>
 </head>
-<body class="page-inner page-404">
-	<a class="skip-link" href="#main-content">Skip to main content</a>
-	<header class="main-nav">
-		<nav class="nav-inner">
-			<input type="checkbox" id="nav-toggle" class="nav-check" hidden aria-hidden="true">
-			<a href="/" class="nav-logo"><img src="/images/logo.png" alt="Nicket Uttarwar" class="nav-logo-img" width="40" height="40"></a>
-			<ul class="nav-links" id="site-nav-menu">
-				<li><a href="/">Home</a></li>
-				<li><a href="/about/">About</a></li>
-				<li><a href="/about/#heritage">Heritage</a></li>
-				<li><a href="/experience/">Experience</a></li>
-				<li><a href="/life/">Nicket's Life</a></li>
-				<li><a href="/art/" class="nav-link-art">Art</a></li>
-				<li><a href="/uttarwarart/">Uttarwar Art</a></li>
-				<li><a href="/contact/">Contact</a></li>
-			</ul>
-			<label for="nav-toggle" class="nav-toggle" aria-label="Toggle menu" aria-controls="site-nav-menu" aria-expanded="false">
-				<span></span><span></span><span></span>
-			</label>
-		</nav>
+<body>
+	<header class="nav scrolled">
+		<a class="nav-logo" href="/" aria-label="Nicket Uttarwar — home"><img src="/images/logo.png" alt="Nicket Uttarwar" width="246" height="22"></a>
 	</header>
-
-	<main id="main-content" tabindex="-1">
-		<div class="page-content">
-			<div class="blob blob-4"></div>
-			<section class="section page-404-section" aria-labelledby="page-not-found-heading">
-				<div class="page-404-card glass-panel">
-					<p class="page-404-code" aria-hidden="true">404</p>
-					<h1 id="page-not-found-heading" class="page-404-title">This page doesn’t exist</h1>
-					<p class="page-404-lead">The URL may be wrong or the page was moved. Try the links below or go home.</p>
-					<div class="page-404-visual">
-						<img src="/images/everest-me.jpeg" alt="Nicket Uttarwar" class="page-404-image" width="320" height="320" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/images/logo.png';this.alt='Nicket Uttarwar';">
-					</div>
-					<div class="page-404-actions">
-						<a href="/" class="btn btn-primary">Back to home</a>
-						<a href="/contact/" class="btn btn-glass">Contact</a>
-					</div>
-				</div>
-			</section>
+	<main class="nf">
+		<div>
+			<h1 class="grad">404</h1>
+			<p>This page drifted off into space.</p>
+			<div class="cta">
+				<a class="btn primary" href="/">Back home</a>
+				<a class="btn" href="/#about">About</a>
+				<a class="btn" href="/#experience">Experience</a>
+				<a class="btn" href="/#life">Nicket's Life</a>
+				<a class="btn" href="/uttarwarart/">Uttarwar Art</a>
+				<a class="btn" href="/#contact">Contact</a>
+			</div>
 		</div>
 	</main>
-
-	<footer class="main-footer">
-		<div class="container">
-			<p>Nicket Uttarwar · <a href="/about/">About</a> · <a href="/about/#heritage">Heritage</a> · <a href="/experience/">Experience</a> · <a href="/life/">Nicket's Life</a> · <a href="/contact/">Contact</a></p>
-		</div>
-	</footer>
-	<script defer src="/js/nav-mobile.js"></script>
-	<script defer src="/js/portfolio-images.js"></script>
 </body>
 </html>

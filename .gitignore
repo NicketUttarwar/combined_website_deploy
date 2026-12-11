@@ -93,3 +93,6 @@ id_rsa.pub
 *.temp
 *.bak
 .cache/
+
+# Temporary build folder used by step_1_copy.sh
+.combined.build/

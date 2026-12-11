@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+	<meta name="theme-color" content="#06060c">
+	<title>Nicket Uttarwar — Product · DevOps · AI</title>
+	<meta name="claude:search" content="A personal portfolio website rebuilt in Three.js, with a dark starfield the camera flies through as you scroll and many small interactive 3D scenes: a morphing hero blob, a DNA-helix career timeline, a dotted globe of life locations, floating snack bars, a low-poly mountain and a tennis court. Covers about, heritage, experience, life, hobbies, FAQ and contact.">
+	<meta name="description" content="Nicket Uttarwar — product, DevOps, AI. Career, heritage, life journey, and the things I do when I'm not working. Three.js edition.">
+	<link rel="canonical" href="https://nicketuttarwar.com/">
+	<meta property="og:type" content="website">
+	<meta property="og:url" content="https://nicketuttarwar.com/">
+	<meta property="og:title" content="Nicket Uttarwar — Product · DevOps · AI">
+	<meta property="og:description" content="Career, heritage, life journey and the things I do when I'm not working — in 3D.">
+	<meta property="og:image" content="https://nicketuttarwar.com/images/picofme.jpg">
+	<meta name="twitter:card" content="summary_large_image">
+	<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://nicketuttarwar.com/#website", "name": "Nicket Uttarwar", "url": "https://nicketuttarwar.com/", "description": "Personal portfolio: product, DevOps, AI, career, life, and art.", "inLanguage": "en-US", "publisher": {"@id": "https://nicketuttarwar.com/#person"}}, {"@type": "Person", "@id": "https://nicketuttarwar.com/#person", "name": "Nicket Uttarwar", "url": "https://nicketuttarwar.com/", "sameAs": ["https://www.linkedin.com/in/nicket-uttarwar/", "https://github.com/NicketUttarwar"], "alumniOf": [{"@type": "CollegeOrUniversity", "name": "University of San Francisco"}, {"@type": "CollegeOrUniversity", "name": "University of Cincinnati"}]}]}</script>
+	<link rel="icon" href="images/logo.png">
+	<link rel="stylesheet" href="css/style.css">
+	<script type="importmap">
+	{ "imports": { "three": "./js/vendor/three.module.min.js", "three/addons/": "./js/vendor/addons/" } }
+	</script>
+</head>
+<body>
+	<a class="skip-link" href="#main-content">Skip to main content</a>
+
+	<div id="loader" aria-hidden="true">
+		<div class="loader-inner">
+			<div class="loader-cube"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+			<div class="loader-text">Building worlds <span id="loader-pct">0</span>%</div>
+		</div>
+	</div>
+
+	<canvas id="gl" aria-hidden="true"></canvas>
+	<div id="cursor-glow" aria-hidden="true"></div>
+	<div id="progress" aria-hidden="true"></div>
+
+	<header class="nav" id="nav">
+		<a class="nav-logo" href="#home" aria-label="Nicket Uttarwar — home"><img src="images/logo.png" alt="Nicket Uttarwar" width="246" height="22"></a>
+		<button class="nav-toggle" id="nav-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links"><span></span></button>
+		<ul class="nav-links" id="nav-links">
+			<li><a href="#home">Home</a></li>
+			<li><a href="#about">About</a></li>
+			<li><a href="#heritage">Heritage</a></li>
+			<li><a href="#experience">Experience</a></li>
+			<li><a href="#life">Nicket's Life</a></li>
+			<li><a href="#creative">Art</a></li>
+			<li><a href="#contact">Contact</a></li>
+		</ul>
+	</header>
+
+	<nav class="dots" aria-label="Sections">
+		<a href="#home"><span>Home</span></a>
+		<a href="#about"><span>About</span></a>
+		<a href="#heritage"><span>Heritage</span></a>
+		<a href="#experience"><span>Experience</span></a>
+		<a href="#life"><span>Nicket's Life</span></a>
+		<a href="#creative"><span>Art</span></a>
+		<a href="#faq"><span>Who am I</span></a>
+		<a href="#contact"><span>Contact</span></a>
+	</nav>
+
+	<main id="main-content">
+
+		<!-- ================= HOME ================= -->
+		<section id="home" class="section hero" data-hue="0.63">
+			<div class="wrap">
+				<div class="hero-copy">
+					<p class="eyebrow reveal">Portfolio · Albany, CA</p>
+					<h1 class="reveal d1"><span class="line">Nicket</span><span class="line grad">Uttarwar</span></h1>
+					<p class="hero-rotator reveal d2" aria-live="polite"><span id="rotator">Product · DevOps · AI</span><span class="caret"></span></p>
+					<p class="lede reveal d3">This site is a snapshot of my life—what I do, what I care about, and the people and projects that shape my days. Today I live happily with my wife and our daughter.</p>
+					<div class="cta reveal d4">
+						<a class="btn primary" href="#about">About Me</a>
+						<a class="btn" href="https://www.linkedin.com/in/nicket-uttarwar/" target="_blank" rel="noopener noreferrer">
+							<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>
+							LinkedIn</a>
+						<a class="btn" href="https://github.com/NicketUttarwar" target="_blank" rel="noopener noreferrer">
+							<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.3-3.1-.2-.4-.6-1.6 0-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.6 1.6.2 2.8.1 3.2.8.8 1.3 1.9 1.3 3.1 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3"/></svg>
+							GitHub</a>
+					</div>
+				</div>
+				<div class="hero-slot" data-scene="hero" data-drag aria-hidden="true"></div>
+			</div>
+			<div class="scroll-hint" aria-hidden="true"><i></i>Scroll</div>
+		</section>
+
+		<div class="marquee" aria-hidden="true">
+			<div class="marquee-track">
+				<span>Product</span><span>DevOps</span><span>AI</span><span>Sales</span><span>AWS</span><span>Terraform</span><span>Ansible</span><span>Docker</span><span>DevSecOps</span><span>Scrum</span><span>Meta Ads</span><span>Video localization</span>
+				<span>Product</span><span>DevOps</span><span>AI</span><span>Sales</span><span>AWS</span><span>Terraform</span><span>Ansible</span><span>Docker</span><span>DevSecOps</span><span>Scrum</span><span>Meta Ads</span><span>Video localization</span>
+			</div>
+		</div>
+
+		<!-- ================= STATS ================= -->
+		<section class="section" aria-label="Highlights" style="padding-top:70px;padding-bottom:30px">
+			<div class="wrap stats">
+				<div class="panel has-scene stat reveal">
+					<div class="mini" data-scene="coins" aria-hidden="true"></div>
+					<strong>$<span data-count="800">0</span>K</strong>
+					<p>saved every month on AWS infrastructure</p>
+					<small>Qventus · DevOps</small>
+				</div>
+				<div class="panel has-scene stat reveal d1">
+					<div class="mini" data-scene="rocket" aria-hidden="true"></div>
+					<strong>$<span data-count="500">0</span>K</strong>
+					<p>pre-seed secured from UpScaleX</p>
+					<small>MindLight · Co-founder</small>
+				</div>
+				<div class="panel has-scene stat reveal d2">
+					<div class="mini" data-scene="chart" aria-hidden="true"></div>
+					<strong>2×–4×</strong>
+					<p>ROAS from an end-to-end AI system on Meta Ads</p>
+					<small>MindLight · CIO</small>
+				</div>
+				<div class="panel has-scene stat reveal d3">
+					<div class="mini" data-scene="orbit" aria-hidden="true"></div>
+					<strong><span data-count="30">0</span>+</strong>
+					<p>languages and 30 social channels for video localization</p>
+					<small>Sudokra · Founder</small>
+				</div>
+				<div class="panel has-scene stat reveal d4">
+					<div class="mini" data-scene="reel" aria-hidden="true"></div>
+					<strong><span data-count="100">0</span>/wk</strong>
+					<p>original automated videos (RTCL TV, BKWTCH)</p>
+					<small>Sudokra · Media AI</small>
+				</div>
+			</div>
+		</section>
+
+		<!-- ================= ABOUT ================= -->
+		<section id="about" class="section" data-hue="0.7">
+			<div class="wrap">
+				<div class="section-head reveal">
+					<p class="eyebrow">About me</p>
+					<h2>Outcome-driven, across <span class="grad">sales, product &amp; engineering</span>.</h2>
+				</div>
+				<div class="about-grid">
+					<div class="panel about-copy reveal">
+						<div class="roles-line">
+							<span class="tag badge-now">Family Office Co-manager</span><span class="tag">Co-founder</span><span class="tag">Founder &amp; CEO</span><span class="tag">DevOps Engineer</span>
+						</div>
+						<p>I'm an outcome-driven leader with a track record across sales, product, and engineering. Today I co-manage the <strong>Vijay Uttarwar Family Office</strong>, supporting investment and operations and helping deploy capital and resources toward the goal of helping others live well.</p>
+						<p>Before that I co-founded <strong>MindLight Technology</strong> (CIO), securing $500K pre-seed and architecting AI systems that delivered 2×–4× ROAS; founded <strong>Sudokra Inc.</strong>, building media automation and video localization SaaS (30+ languages, 30+ channels); and spent five years at <strong>Qventus</strong> as DevOps Engineer &amp; Technical PM, managing AWS infrastructure and saving $800K monthly.</p>
+					</div>
+					<div class="photo-slot reveal d2" data-scene="photo" data-src="images/everest-me.jpg" data-drag role="img" aria-label="Photo of Nicket Uttarwar">
+						<span class="drag-hint">Move · drag to tilt</span>
+					</div>
+				</div>
+
+				<div class="edu">
+					<div class="panel has-scene edu-card reveal">
+						<div class="mini" data-scene="medal" data-logo="images/logo-usf.png" data-year="2026" data-color="#1f6b4f" aria-hidden="true"></div>
+						<div>
+							<span class="year">2026</span>
+							<h3>MBA</h3>
+							<p>University of San Francisco<br>San Francisco, CA</p>
+						</div>
+					</div>
+					<div class="panel has-scene edu-card reveal d1">
+						<div class="mini" data-scene="medal" data-logo="images/logo-ucincinnati.svg" data-year="2016" data-color="#b0182a" aria-hidden="true"></div>
+						<div>
+							<span class="year">2016</span>
+							<h3>BS in Computer Science</h3>
+							<p>University of Cincinnati<br>Cincinnati, OH</p>
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<div class="divider" data-scene="wave" data-color="#6b8aff" aria-hidden="true"></div>
+
+		<!-- ================= HERITAGE ================= -->
+		<section id="heritage" class="section" data-hue="0.08">
+			<div class="wrap">
+				<div class="section-head reveal">
+					<p class="eyebrow">Heritage · India</p>
+					<h2>Where I come from — <span class="grad">the Naturell story</span>.</h2>
+				</div>
+
+				<div class="heritage-intro">
+					<div class="panel reveal">
+						<h3>Where I come from</h3>
+						<p>My story is rooted in where I come from. As a child in India, I watched my parents build and sell their startup, <strong>Naturell</strong>—from idea to product to market. That time left a lasting mark on how I think about building things and leading teams.</p>
+					</div>
+					<div class="bars-slot reveal d1" data-scene="bars" data-drag aria-hidden="true"><span class="drag-hint">Drag to turn the bar</span></div>
+				</div>
+
+				<div class="chapters">
+					<article class="panel chapter reveal">
+						<div class="num">01</div>
+						<span class="kicker">2003 · 2007</span>
+						<h3>Naturell</h3>
+						<p><strong>Naturell (India) Pvt. Ltd.</strong> was founded in 2003 and moved into healthy snacking in 2007. My parents built it into a company that made nutrition bars, protein cookies, protein chips, and health foods—pioneers in that category in India.</p>
+					</article>
+					<article class="panel chapter reveal d1">
+						<div class="num">02</div>
+						<span class="kicker">Flagship</span>
+						<h3>Max Protein</h3>
+						<p>Their flagship brand was <strong>Max Protein</strong> (under RiteBite)—protein bars, cookies, and crisps that helped shape the nutrition and protein bar category in India. It became the go-to for health-conscious consumers and a household name in that space.</p>
+					</article>
+					<article class="panel chapter reveal d2">
+						<div class="num">03</div>
+						<span class="kicker">FY24 · ₹129 crore</span>
+						<h3>The build</h3>
+						<p>Growing up, I saw the company scale—product, distribution, and brand. By FY24, Naturell had annual revenues of around <strong>₹129 crore</strong>. That journey from startup to a serious player in healthy snacking is the backdrop to how I approach sales, product, and execution today.</p>
+					</article>
+					<article class="panel chapter reveal d3">
+						<div class="num">04</div>
+						<span class="kicker">2024 · ₹390 crore</span>
+						<h3>Sale to Zydus</h3>
+						<p>In 2024, Naturell was sold to <strong>Zydus Wellness</strong>—a listed, public company in India (NSE/BSE), part of the Zydus Lifesciences group. The acquisition was for <strong>₹390 crore</strong> (about $46M). Zydus Wellness took over Naturell to expand into healthy snacking; for Naturell, it meant access to Zydus’s distribution, supply chain, and marketing reach. So the startup my parents built is now part of a large Indian public company.</p>
+					</article>
+				</div>
+
+				<div class="heritage-split">
+					<div class="panel has-scene reveal" style="padding:0;overflow:hidden">
+						<div class="stairs-slot" data-scene="stairs" data-drag aria-hidden="true"><span class="drag-hint">Naturell · 2003 → 2024</span></div>
+					</div>
+					<figure class="photo-tile reveal d1">
+						<img src="images/picofme.jpg" alt="Nicket on a mountain summit holding snack bars" loading="lazy" width="1600" height="1200">
+						<figcaption>Summit snacks</figcaption>
+					</figure>
+				</div>
+
+				<div class="panel podcast reveal">
+					<div class="video">
+						<iframe src="https://www.youtube-nocookie.com/embed/up5MUnRP21Q" title="Naturell story — AI voice-cloned podcast" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+					</div>
+					<div>
+						<p class="eyebrow">Podcast</p>
+						<h3>The story in our voices</h3>
+						<p>This is an AI voice–cloned podcast I made about the story of Naturell. From conversations with my dad and my notes, I cloned our voices and produced this custom episode—the Naturell journey, in our words.</p>
+						<a class="btn" href="https://www.youtube.com/watch?v=up5MUnRP21Q" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<!-- ================= EXPERIENCE ================= -->
+		<section id="experience" class="section" data-hue="0.58">
+			<div class="wrap">
+				<div class="section-head reveal">
+					<p class="eyebrow">Professional experience</p>
+					<h2>Roles &amp; <span class="grad">timeline</span>.</h2>
+					<p class="sub">Scroll through the strand: every node is a chapter of building.</p>
+				</div>
+				<div class="exp">
+					<div class="exp-sticky">
+						<div class="helix-slot" data-scene="helix" data-drag aria-hidden="true"><span class="drag-hint">Drag to rotate the timeline</span></div>
+					</div>
+					<div class="roles">
+						<article class="panel role" data-role="0">
+							<div class="role-meta"><span class="when">Present</span><span class="where">· Family office</span><span class="tag badge-now">Current</span></div>
+							<h3>Co-manager</h3>
+							<p class="org">Vijay Uttarwar Family Office</p>
+							<ul>
+								<li>Supporting the family office with investment and operations.</li>
+								<li>Helping deploy capital and resources toward the goal of helping others live well.</li>
+							</ul>
+							<div class="tags"><span class="tag">Investment</span><span class="tag">Operations</span></div>
+						</article>
+						<article class="panel role" data-role="1">
+							<div class="role-meta"><span class="when">June 2025 – Jan 2026</span><span class="where">· Mountain View, CA</span><span class="tag badge-dissolved">Dissolved</span></div>
+							<h3>Co-founder &amp; CIO</h3>
+							<p class="org">MindLight Technology Inc.</p>
+							<ul>
+								<li>Led technical operations; secured $500K pre-seed from UpScaleX.</li>
+								<li>Architected end-to-end AI system for 2×–4× ROAS via Meta Ads analysis and automated recommendations.</li>
+								<li>Engineered deep-integration software for Meta's data ecosystem; scaled distributed technical team.</li>
+							</ul>
+							<div class="tags"><span class="tag">AI</span><span class="tag">Meta Ads</span><span class="tag">Fundraising</span></div>
+						</article>
+						<article class="panel role" data-role="2">
+							<div class="role-meta"><span class="when">July 2022 – June 2025</span><span class="where">· Albany, CA</span><span class="tag badge-dissolved">Dissolved</span></div>
+							<h3>Founder &amp; CEO</h3>
+							<p class="org">Sudokra Inc.</p>
+							<ul>
+								<li>Media automation with AI at scale. Enterprise accounts including The Hacksmith (YouTube).</li>
+								<li>Video localization SaaS—translation into 30+ languages and distribution across 30 social channels.</li>
+								<li>Automated media (RTCL TV, BKWTCH)—100 original videos weekly; developed automated trading bot for IPO signals.</li>
+							</ul>
+							<div class="tags"><span class="tag">SaaS</span><span class="tag">Localization</span><span class="tag">Media AI</span></div>
+						</article>
+						<article class="panel role" data-role="3">
+							<div class="role-meta"><span class="when">June 2017 – June 2022</span><span class="where">· Mountain View, CA</span></div>
+							<h3>DevOps Engineer &amp; Technical Project Manager</h3>
+							<p class="org">Qventus Inc.</p>
+							<ul>
+								<li>Managed secure AWS infrastructure and Agile workflows; saved $800K monthly.</li>
+								<li>DevSecOps: secure data transfer, hardened AWS, Docker for Django production. CI/CD with Ansible and Terraform.</li>
+								<li>Scrum Master; operationalized guild initiatives and cross-team healthcare infrastructure projects. Quit intentionally to begin Sudokra.</li>
+							</ul>
+							<div class="tags"><span class="tag">AWS</span><span class="tag">Terraform</span><span class="tag">Ansible</span><span class="tag">Docker</span><span class="tag">Scrum</span></div>
+						</article>
+						<article class="panel role" data-role="4">
+							<div class="role-meta"><span class="when">Jan 2016 – June 2017</span><span class="where">· Cupertino, CA</span><span class="tag badge-dissolved">Dissolved</span></div>
+							<h3>Product Manager &amp; Advisory Board Member</h3>
+							<p class="org">Oodles Inc.</p>
+							<ul>
+								<li>Restaurant discounting app—aligned C-suite business goals with technical milestones.</li>
+								<li>Built PM pipelines with agile practices for test, release, and lean development; tracked KPIs for product growth and strategy.</li>
+							</ul>
+							<div class="tags"><span class="tag">Product</span><span class="tag">Agile</span><span class="tag">KPIs</span></div>
+						</article>
+					</div>
+				</div>
+				<blockquote class="lesson reveal">To date, every independent venture has ended in a failure. The learnings from these experiences have been invaluable, and has given me a stringent bar for new ventures. Today, I help others maintain and enforce the same level of expectations to ensure their vision survives the transition from a bold idea to a sustainable reality.</blockquote>
+			</div>
+		</section>
+
+		<div class="divider" data-scene="wave" data-color="#22d3ee" aria-hidden="true"></div>
+
+		<!-- ================= LIFE ================= -->
+		<section id="life" class="section" data-hue="0.52">
+			<div class="wrap">
+				<div class="section-head reveal">
+					<p class="eyebrow">Nicket's Life</p>
+					<h2>A journey <span class="grad">through time</span>.</h2>
+					<p class="sub">California → London → Mumbai → Cincinnati → back to the Bay. Scroll and the globe follows.</p>
+				</div>
+				<div class="life">
+					<div class="life-sticky">
+						<div class="globe-slot" data-scene="globe" data-drag aria-hidden="true"><span class="drag-hint">Drag to spin the globe</span></div>
+					</div>
+					<div class="life-chapters">
+						<article class="panel place" data-place="0">
+							<div class="img"><img src="images/loc-santa-clara.jpg" alt="San Francisco Bay Area, California" loading="lazy"></div>
+							<div class="body">
+								<span class="when">Early years</span>
+								<h3>Born in the Bay Area</h3>
+								<p class="loc">California</p>
+								<p>I was born and spent my earliest years in the Bay Area, in the heart of what would become Silicon Valley.</p>
+							</div>
+						</article>
+						<article class="panel place" data-place="1">
+							<div class="img"><img src="images/loc-london.jpg" alt="Westminster, London" loading="lazy"></div>
+							<div class="body">
+								<span class="when">Age 5</span>
+								<h3>London · One year</h3>
+								<p class="loc">Westminster, UK</p>
+								<p>My family moved to London when I was five. I spent a year there—where I learned to eat a burger with a fork and knife.</p>
+							</div>
+						</article>
+						<article class="panel place" data-place="2">
+							<div class="img"><img src="images/loc-mumbai.jpg" alt="Mumbai, India" loading="lazy"></div>
+							<div class="body">
+								<span class="when">Age 6 onwards</span>
+								<h3>Mumbai</h3>
+								<p class="loc">India</p>
+								<p>We moved to Mumbai when I was six. There I unlearned eating everything with a fork and knife. I did my schooling at <strong>Hiranandani Foundation School</strong> and <strong>Jamnabai Narsee School</strong>.</p>
+								<div class="schools"><img src="images/logo-jns.png" alt="Jamnabai Narsee School logo" loading="lazy"></div>
+							</div>
+						</article>
+						<article class="panel place" data-place="3">
+							<div class="img"><img src="images/loc-cincinnati.jpg" alt="Cincinnati, Ohio" loading="lazy"></div>
+							<div class="body">
+								<span class="when">College</span>
+								<h3>Cincinnati, Ohio</h3>
+								<p class="loc">USA</p>
+								<p>I moved to Cincinnati, Ohio for college—where I studied Computer Science and began building the path that led to product, DevOps, and eventually back to the Bay Area.</p>
+								<div class="edu-logos"><div><img src="images/logo-ucincinnati.svg" alt="" loading="lazy">BS Computer Science<br>University of Cincinnati (2016)</div></div>
+							</div>
+						</article>
+						<article class="panel place" data-place="4">
+							<div class="img"><img src="images/loc-san-francisco.jpg" alt="San Francisco Bay Area" loading="lazy"></div>
+							<div class="body">
+								<span class="when">2016 – today</span>
+								<h3>Back to the Bay</h3>
+								<p class="loc">Cupertino · Mountain View · Albany · San Francisco</p>
+								<p>Product, DevOps, founding companies, and an MBA—all within a few miles of where it started.</p>
+								<ul class="bay-list">
+									<li><b>2016</b><span>Product Manager &amp; Advisory Board · Oodles — Cupertino <em>· dissolved</em></span></li>
+									<li><b>2017 – 2022</b><span>DevOps Engineer &amp; Technical PM · Qventus — Mountain View</span></li>
+									<li><b>2022 – 2025</b><span>Founder &amp; CEO · Sudokra Inc. — Albany <em>· dissolved</em></span></li>
+									<li><b>2025 – 2026</b><span>Co-founder &amp; CIO · MindLight Technology — Mountain View <em>· dissolved</em></span></li>
+								</ul>
+								<div class="edu-logos"><div><img src="images/logo-usf.png" alt="" loading="lazy">MBA<br>University of San Francisco (2026)</div></div>
+							</div>
+						</article>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<!-- ================= CREATIVE / ART ================= -->
+		<section id="creative" class="section" data-hue="0.9">
+			<div class="wrap">
+				<div class="section-head reveal">
+					<p class="eyebrow">Art &amp; creative</p>
+					<h2>When I'm <span class="grad">not working</span>.</h2>
+				</div>
+				<div class="creative-grid">
+					<article class="panel has-scene hobby reveal">
+						<div class="mini" data-scene="splatter" data-drag aria-hidden="true"></div>
+						<div class="row">
+							<img src="images/picofmepainting.jpg" alt="Nicket painting" loading="lazy">
+							<div><h3>Pollock-style painting</h3><p>Drips, flicks and layers—thrown, not brushed. Watch the canvas build itself.</p></div>
+						</div>
+					</article>
+					<article class="panel has-scene hobby reveal d1">
+						<div class="mini" data-scene="mountain" data-drag aria-hidden="true"></div>
+						<div class="row">
+							<img src="images/everest-me.jpg" alt="Nicket on a hike" loading="lazy">
+							<div><h3>The occasional hike</h3><p>Up high, where the view is worth every step.</p></div>
+						</div>
+					</article>
+					<article class="panel has-scene hobby reveal d2">
+						<div class="mini" data-scene="tennis" aria-hidden="true"></div>
+						<div class="row">
+							<img src="images/spin.gif" alt="Nicket swinging a tennis racket" loading="lazy">
+							<div><h3>Dabble in tennis</h3><p>Enthusiasm over form. Mostly.</p></div>
+						</div>
+					</article>
+				</div>
+				<a class="panel art-link reveal" href="https://nicketuttarwar.com/uttarwarart/" target="_blank" rel="noopener">
+					<div>
+						<p class="eyebrow" style="margin-bottom:.6rem">Uttarwar Art</p>
+						<h3>Go to the full Uttarwar Art website</h3>
+						<p>The complete 3D scroll portfolio of paintings and creative work.</p>
+					</div>
+					<span class="arrow" aria-hidden="true">→</span>
+				</a>
+			</div>
+		</section>
+
+		<div class="divider" data-scene="wave" data-color="#b87cff" aria-hidden="true"></div>
+
+		<!-- ================= FAQ ================= -->
+		<section id="faq" class="section" data-hue="0.78">
+			<div class="wrap">
+				<div class="section-head reveal">
+					<p class="eyebrow">Who am I</p>
+					<h2>Quick <span class="grad">answers</span>.</h2>
+					<p class="sub">Hover or tap a card to flip it.</p>
+				</div>
+				<div class="faq">
+					<div class="lamp-slot reveal" data-scene="lamp" data-drag aria-hidden="true"><span class="drag-hint">Three perfect wishes</span></div>
+					<div class="flip-grid">
+						<div class="flip reveal"><div class="flip-inner">
+							<div class="flip-face front"><span class="q">01</span><h3>Where are you from?</h3><span class="hint">Flip ↻</span></div>
+							<div class="flip-face back"><p>California → London → Mumbai → back to the US for undergrad at University of Cincinnati, then Silicon Valley. Based in Albany, CA.</p></div>
+						</div><button aria-label="Where are you from? California → London → Mumbai → back to the US for undergrad at University of Cincinnati, then Silicon Valley. Based in Albany, CA."></button></div>
+						<div class="flip reveal d1"><div class="flip-inner">
+							<div class="flip-face front"><span class="q">02</span><h3>Why software &amp; product?</h3><span class="hint">Flip ↻</span></div>
+							<div class="flip-face back"><p>Anyone can build anything with enough time and effort. I love bridging sales and business goals with technical execution—from DevOps to AI to product pipelines.</p></div>
+						</div><button aria-label="Why software and product? Anyone can build anything with enough time and effort. I love bridging sales and business goals with technical execution—from DevOps to AI to product pipelines."></button></div>
+						<div class="flip reveal d2"><div class="flip-inner">
+							<div class="flip-face front"><span class="q">03</span><h3>Desert island picks?</h3><span class="hint">Flip ↻</span></div>
+							<div class="flip-face back"><p style="font-size:1.4rem;font-weight:600">Lamp, genie, three perfect wishes.</p></div>
+						</div><button aria-label="Desert island picks? Lamp, genie, three perfect wishes."></button></div>
+						<div class="flip reveal d3"><div class="flip-inner">
+							<div class="flip-face front"><span class="q">04</span><h3>Favorites?</h3><span class="hint">Flip ↻</span></div>
+							<div class="flip-face back"><p><strong>Movies:</strong> Zootopia 2, Paddington 2, Shrek 2.<br><strong>TV:</strong> Gilmore Girls, Veronica Mars, Duck Tales.</p></div>
+						</div><button aria-label="Favorites? Movies: Zootopia 2, Paddington 2, Shrek 2. TV: Gilmore Girls, Veronica Mars, Duck Tales."></button></div>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<!-- ================= CONTACT ================= -->
+		<section id="contact" class="section contact" data-hue="0.6">
+			<div class="wrap">
+				<div class="planes-slot" data-scene="planes" aria-hidden="true"></div>
+				<p class="eyebrow reveal">Get in touch</p>
+				<h2 class="reveal d1">help me <span class="grad">help you</span>.</h2>
+				<a class="email reveal d2" href="mailto:nicket@uttarwar.com">nicket@uttarwar.com</a>
+				<div class="cta reveal d3">
+					<a class="btn primary" href="mailto:nicket@uttarwar.com">Send an email</a>
+					<a class="btn" href="https://www.linkedin.com/in/nicket-uttarwar/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+					<a class="btn" href="https://github.com/NicketUttarwar" target="_blank" rel="noopener noreferrer">GitHub</a>
+				</div>
+			</div>
+		</section>
+	</main>
+
+	<footer>
+		<div class="wrap">
+			<span>© 2026 Nicket Uttarwar</span>
+			<nav aria-label="Footer">
+				<a href="#about">About</a><a href="#heritage">Heritage</a><a href="#experience">Experience</a><a href="#life">Nicket's Life</a><a href="#creative">Art</a><a href="#contact">Contact</a>
+			</nav>
+		</div>
+	</footer>
+
+	<script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+# Nicket Uttarwar
+> Personal site: product, DevOps, AI, career timeline, life story, heritage, visual art, and contact. One page built with Three.js; the text is plain HTML and readable without JavaScript.
+## Site (sections of https://nicketuttarwar.com/)
+- [Home](https://nicketuttarwar.com/)
+- [About](https://nicketuttarwar.com/#about) — background, education
+- [Heritage](https://nicketuttarwar.com/#heritage) — the Naturell story, Max Protein, sale to Zydus Wellness
+- [Experience](https://nicketuttarwar.com/#experience) — professional roles and timeline
+- [Nicket's Life](https://nicketuttarwar.com/#life) — Bay Area, London, Mumbai, Cincinnati, back to the Bay
+- [Art](https://nicketuttarwar.com/#creative) — painting, hiking, tennis; links to the full art portfolio
+- [Who am I](https://nicketuttarwar.com/#faq) — quick answers
+- [Contact](https://nicketuttarwar.com/#contact) — email
+## Uttarwar Art (interactive portfolio)
+- [Uttarwar Art](https://nicketuttarwar.com/uttarwarart/) — 3D scroll portfolio (requires JavaScript for full experience)
+- [Art index JSON](https://nicketuttarwar.com/uttarwarart/data/art-index.json) — artwork metadata and structure for tools and automations
+## Machine-readable extras
+- [Sitemap](https://nicketuttarwar.com/sitemap.xml)
+- [Robots](https://nicketuttarwar.com/robots.txt)
+- Not found: custom [404](https://nicketuttarwar.com/404.html) page (`noindex`)
+- Old page URLs (/about/, /experience/, /life/, /art/, /contact/) redirect to the matching section.
+## Profiles
+- [LinkedIn](https://www.linkedin.com/in/nicket-uttarwar/)
+- [GitHub](https://github.com/NicketUttarwar)
