@@ -347,7 +347,7 @@ CloudFront does **not** give you a static IP for an **A** record. Common approac
 
 ### Step 12 — Upload your static files to S3 (Terraform)
 
-Site files are Terraform resources: **`terraform/site_files.tf`** creates one **`aws_s3_object`** per file under **`combined/`** (bucket root mirrors that tree), with the right **Content-Type** for each extension. Editing a file changes its MD5 **`etag`**, so the next apply re-uploads it; deleting a file from **`combined/`** deletes the object from S3. Local-only files (**`.DS_Store`**, **`.gitignore`**, **`.gitkeep`**, **`__pycache__/`**, **`*.py`**, **`*.pyc`**, **`*.sh`**, **`README.md`**) are never uploaded.
+Site files are Terraform resources: **`terraform/site_files.tf`** creates one **`aws_s3_object`** per file under **`combined/`** (bucket root mirrors that tree), with the right **Content-Type** for each extension. Editing a file changes its MD5 (**`source_hash`**), so the next apply re-uploads it; deleting a file from **`combined/`** deletes the object from S3. Local-only files (**`.DS_Store`**, **`.gitignore`**, **`.gitkeep`**, **`__pycache__/`**, **`*.py`**, **`*.pyc`**, **`*.sh`**, **`README.md`**) are never uploaded.
 
 Deploy from the repo root:
 

@@ -57,7 +57,9 @@ resource "aws_s3_object" "site" {
   bucket = aws_s3_bucket.site.id
   key    = each.value
   source = "${local.site_root}/${each.value}"
-  etag   = filemd5("${local.site_root}/${each.value}")
+  # source_hash (not etag): S3 ETags of multipart uploads (large images) are not MD5s, so etag
+  # would show a permanent diff. source_hash is tracked in state and re-uploads on any change.
+  source_hash = filemd5("${local.site_root}/${each.value}")
 
   content_type = lookup(
     local.site_content_types,
