@@ -2,7 +2,7 @@
 
 This repository deploys **one static website**: a **single S3 bucket** (with **static website hosting** enabled), **one CloudFront distribution** that uses the bucket’s **`s3-website-…` HTTP origin** (not the S3 REST API), and **TLS from AWS Certificate Manager** for **nicketuttarwar.com** with **apex and `www`** by default. Site files live under **`combined/`** in this repo (synced to the bucket root). **DNS stays at your registrar**—this guide uses **Network Solutions** as the example; the same record types apply at any DNS host.
 
-> **Quick note for future content edits:** once infrastructure is already set up, redeploying website file changes only requires running **`aws login`** and then continuing from **Step 12**.
+> **Quick note for future content edits:** once infrastructure is already set up, redeploying website file changes only requires running **`aws login`** and then continuing from **Step 12**. CloudFront caching is **disabled** (AWS managed **`Managed-CachingDisabled`** cache policy), so changes are live right after **`aws s3 sync`**—no invalidation needed.
 
 ---
 
@@ -20,7 +20,7 @@ This repository deploys **one static website**: a **single S3 bucket** (with **s
    - [Steps 5–6 — Terraform init and plan](#step-5--initialize-terraform)  
    - [Steps 7–10 — Terraform: phase 1 apply, ACM DNS, check script, full apply](#step-7--first-terraform-apply-phase-1-s3--acm-request-no-dns-wait)  
    - [Steps 11–12 — Network Solutions: site DNS + content](#step-11--point-your-site-dns-at-cloudfront-network-solutions)  
-   - [Steps 13–14 — Invalidate and verify](#step-13--invalidate-cloudfront-caches-after-uploads)
+   - [Steps 13–14 — Invalidate (optional) and verify](#step-13--invalidate-cloudfront-caches-optional)
 8. [Hidden path redirects (optional)](#hidden-path-redirects-optional)
 9. [Network Solutions: detailed DNS guide](#network-solutions-detailed-dns-guide)
 10. [Quick reference: scripts](#quick-reference-scripts)
@@ -360,9 +360,11 @@ Replace **`YOUR_BUCKET_NAME`** with the value from **`./scripts/tf-output.sh`** 
 
 ---
 
-### Step 13 — Invalidate CloudFront caches (after uploads)
+### Step 13 — Invalidate CloudFront caches (optional)
 
-When you change files already cached at the edge, create an invalidation:
+The distribution uses the AWS managed **`Managed-CachingDisabled`** cache policy (see **`terraform/cloudfront.tf`**), so CloudFront does not cache responses: every request is fetched from S3 and changes are live as soon as **`aws s3 sync`** finishes. **No invalidation is needed.**
+
+If you ever switch back to a caching policy (e.g. **`Managed-CachingOptimized`**), create an invalidation after uploads:
 
 ```bash
 aws cloudfront create-invalidation --distribution-id E3MF2QW17YDNP4 --paths "/*"
@@ -607,7 +609,7 @@ To run the site test alone with your own server: **`BASE=http://127.0.0.1:8080 p
 4. **`./scripts/tf-init.sh`** → **`./scripts/tf-plan.sh`** → **`./scripts/tf-apply-phase1.sh`** (ends without waiting on DNS).  
 5. In **Network Solutions**, add **ACM validation** CNAMEs; in **ACM** (us-east-1), wait until the cert is **Issued** (or run **`./scripts/check-acm-dns.sh`** for the console link); then **`./scripts/tf-apply.sh`** to create **CloudFront** (S3 **website** origin), **public-read bucket policy**, and the rest.  
 6. In **Network Solutions**, add **website** CNAMEs (`www` → **`cloudfront_domain_name`**) and handle **apex** (forwarding or ALIAS-style).  
-7. **`aws s3 sync`** your **`combined/`** tree; **invalidate** CloudFront; test **HTTPS** and subpaths such as **`/about/`** in the browser.  
+7. **`aws s3 sync`** your **`combined/`** tree (caching is disabled, so no CloudFront invalidation is needed); test **HTTPS** and subpaths such as **`/about/`** in the browser.  
 8. To tear everything down: **`./scripts/destroy-stack.sh`** (or **`./scripts/tf-destroy.sh`**).
 
 **Legacy state:** If you previously used older Terraform in this repo with differently named resources, see **`terraform/moved.tf`** for address migrations. After changing **`project_name`** from an earlier default (e.g. to **`website`**), run **`terraform plan`** and update tags in AWS if you rely on the **Project** tag for scripts such as **`list-tagged-resources.sh`**.
