@@ -1,5 +1,5 @@
 output "s3_bucket_id" {
-  description = "S3 bucket name (use for aws s3 sync)."
+  description = "S3 bucket name (site files are uploaded by terraform/site_files.tf)."
   value       = aws_s3_bucket.site.id
 }
 

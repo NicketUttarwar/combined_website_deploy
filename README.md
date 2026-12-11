@@ -2,7 +2,7 @@
 
 This repository deploys **one static website**: a **single S3 bucket** (with **static website hosting** enabled), **one CloudFront distribution** that uses the bucket’s **`s3-website-…` HTTP origin** (not the S3 REST API), and **TLS from AWS Certificate Manager** for **nicketuttarwar.com** with **apex and `www`** by default. Site files live under **`combined/`** in this repo (synced to the bucket root). **DNS stays at your registrar**—this guide uses **Network Solutions** as the example; the same record types apply at any DNS host.
 
-> **Quick note for future content edits:** once infrastructure is already set up, redeploying website file changes is one command: **`./deploy.sh`** (see **Step 12**). It loads AWS keys from **`config/aws.env`** (gitignored), so **`aws login`** is not needed. CloudFront caching is **disabled** (AWS managed **`Managed-CachingDisabled`** cache policy), so changes are live right after **`aws s3 sync`**—no invalidation needed.
+> **Quick note for future content edits:** once infrastructure is already set up, redeploying website file changes is one command: **`./deploy.sh`** (see **Step 12**). Everything runs through **Terraform** (no AWS CLI, no **`aws login`**): credentials come from **`config/aws.env`** (gitignored), and **`terraform/site_files.tf`** uploads every file in **`combined/`** to S3. CloudFront caching is **disabled** (AWS managed **`Managed-CachingDisabled`** cache policy), so changes are live as soon as the apply finishes—no invalidation needed. The Terraform state (**`terraform/state/terraform.tfstate`**) is committed to Git by design; commit it after each deploy.
 
 ---
 
@@ -78,7 +78,7 @@ This stack does **not** put AWS credentials in Terraform variables; credentials 
 
 ## Regions: single region (us-east-1, N. Virginia)
 
-**Everything in this stack uses one region:** **`us-east-1`**. That includes the **S3 bucket** (including **static website configuration**), **ACM** certificate, **CloudFront** distribution, and the **bucket policy**. **`var.aws_region`** defaults to **`us-east-1`** and is validated so it cannot be changed without editing `terraform/variables.tf`. Set **`AWS_DEFAULT_REGION=us-east-1`** in `config/aws.env` so the CLI matches Terraform.
+**Everything in this stack uses one region:** **`us-east-1`**. That includes the **S3 bucket** (including **static website configuration**), **ACM** certificate, **CloudFront** distribution, and the **bucket policy**. **`var.aws_region`** defaults to **`us-east-1`** and is validated so it cannot be changed without editing `terraform/variables.tf`. Set **`AWS_DEFAULT_REGION=us-east-1`** in `config/aws.env`.
 
 **Why `us-east-1`:** CloudFront viewer certificates must use public ACM certs in **`us-east-1`**. Placing the bucket and all other resources there avoids splitting the deployment across regions.
 
@@ -110,7 +110,6 @@ Before starting the numbered steps, confirm:
 | 4 | **DNS hosted at Network Solutions** | You can log in and edit **Advanced DNS** (or equivalent) for that zone |
 | 5 | **Globally unique S3 bucket name** | You will set **`s3_bucket_name`** in **`config/terraform.tfvars`** |
 | 6 | **Terraform** **`~> 1.14.7`** | Matches **`required_version`** in `terraform/versions.tf` |
-| 7 | **Optional: AWS CLI v2** | For `aws s3 sync` and CloudFront invalidations |
 
 ---
 
@@ -128,7 +127,7 @@ Follow these in order. **Network Solutions–specific detail** (field names, ape
    ```
 
    Use a version that satisfies **`required_version`** in `terraform/versions.tf` (currently **`~> 1.14.7`** — same **1.14.7** minor line with newer patches).
-3. **Optional — AWS CLI:** [Installing the AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html), then `aws --version`.
+3. The **AWS CLI is not needed**: Terraform does everything (infrastructure and site uploads) using the keys in **`config/aws.env`**.
 
 ---
 
@@ -156,7 +155,7 @@ Follow these in order. **Network Solutions–specific detail** (field names, ape
 
    - **`AWS_ACCESS_KEY_ID`** — from Step 1  
    - **`AWS_SECRET_ACCESS_KEY`** — from Step 1  
-   - **`AWS_DEFAULT_REGION=us-east-1`** — keeps CLI/Terraform defaults aligned with this repo (always **`us-east-1`**).  
+   - **`AWS_DEFAULT_REGION=us-east-1`** — keeps Terraform defaults aligned with this repo (always **`us-east-1`**).  
    - If you use **temporary credentials** (e.g. SSO or assumed role), also set **`AWS_SESSION_TOKEN`**.
 
 3. Confirm **`config/aws.env`** is **not** committed (it is listed in `.gitignore`).
@@ -346,33 +345,27 @@ CloudFront does **not** give you a static IP for an **A** record. Common approac
 
 ---
 
-### Step 12 — Upload your static files to S3
+### Step 12 — Upload your static files to S3 (Terraform)
 
-Your bucket layout should mirror the **`combined/`** directory: upload so the bucket root matches that tree (same paths as locally under **`combined/`**).
+Site files are Terraform resources: **`terraform/site_files.tf`** creates one **`aws_s3_object`** per file under **`combined/`** (bucket root mirrors that tree), with the right **Content-Type** for each extension. Editing a file changes its MD5 **`etag`**, so the next apply re-uploads it; deleting a file from **`combined/`** deletes the object from S3. Local-only files (**`.DS_Store`**, **`.gitignore`**, **`.gitkeep`**, **`__pycache__/`**, **`*.py`**, **`*.pyc`**, **`*.sh`**, **`README.md`**) are never uploaded.
 
-Run the deploy script from the repo root:
+Deploy from the repo root:
 
 ```bash
 ./deploy.sh
 ```
 
-It loads the AWS keys from **`config/aws.env`** (the same credentials Terraform uses; no **`aws login`** or AWS profile needed), runs **`./step_1_copy.sh`** to refresh **`combined/`** from **`../combined_personal_art_website`**, then runs **`aws s3 sync combined/ s3://combined-personal-website-s3-bucket-nvu/ --delete`**. Local-only files (**`.DS_Store`**, **`__pycache__/`**, **`*.pyc`**, **`run_web.sh`**, **`uttarwarart/run-web.sh`**, **`test_site.py`**) are excluded.
+It runs **`./step_1_copy.sh`** to refresh **`combined/`** from **`../combined_personal_art_website`**, then **`./scripts/tf-apply.sh`**, which loads **`config/aws.env`** and asks you to confirm the plan. No AWS CLI or **`aws login`** is used.
 
-Options: **`--no-copy`** skips **`step_1_copy.sh`**; **`--dryrun`** shows what would change without uploading or deleting. Set **`SITE_BUCKET=...`** to override the bucket (value from **`./scripts/tf-output.sh`** → **`s3_bucket_id`**).
+Options: **`--no-copy`** deploys **`combined/`** as it is; **`--plan`** only shows what would change; any other arguments go to Terraform (e.g. **`./deploy.sh -auto-approve`**).
+
+Afterwards commit the updated state together with your content: **`git add combined terraform/state/terraform.tfstate && git commit`**.
 
 ---
 
-### Step 13 — Invalidate CloudFront caches (optional)
+### Step 13 — CloudFront caching (no invalidation needed)
 
-The distribution uses the AWS managed **`Managed-CachingDisabled`** cache policy (see **`terraform/cloudfront.tf`**), so CloudFront does not cache responses: every request is fetched from S3 and changes are live as soon as **`aws s3 sync`** finishes. **No invalidation is needed.**
-
-If you ever switch back to a caching policy (e.g. **`Managed-CachingOptimized`**), create an invalidation after uploads:
-
-```bash
-aws cloudfront create-invalidation --distribution-id E3MF2QW17YDNP4 --paths "/*"
-```
-
-Use **`cloudfront_distribution_id`** from **`./scripts/tf-output.sh`**. Narrower paths (e.g. `/index.html` or `/uttarwarart/index.html`) reduce invalidation scope if you prefer.
+The distribution uses the AWS managed **`Managed-CachingDisabled`** cache policy (see **`terraform/cloudfront.tf`**), so CloudFront does not cache responses: every request is fetched from S3 and changes are live as soon as **`./deploy.sh`** finishes. **No invalidation is needed.** If you ever switch back to a caching policy (e.g. **`Managed-CachingOptimized`**), you would need a CloudFront invalidation after each deploy (AWS console → CloudFront → distribution → **Invalidations**, path **`/*`**).
 
 ---
 
@@ -422,7 +415,7 @@ Type **`yes`** when **`terraform apply`** prompts you. The plan should show **ad
 ./scripts/tf-apply.sh         # type yes when prompted
 ```
 
-No **`aws s3 sync`**, no CloudFront invalidation, and no DNS changes are required.
+No site re-upload, no CloudFront invalidation, and no DNS changes are required.
 
 ### Verify
 
@@ -540,9 +533,9 @@ Each run prints **`[script-name]`** lines to **stderr** (what is loading, the ex
 | `./scripts/tf-workspace.sh` | `terraform workspace …` (if your backend uses workspaces) |
 | `./scripts/tf-force-unlock.sh` | `terraform force-unlock <lock-id>` |
 | `./scripts/tf-version.sh` | `terraform version` (does not require **`config/aws.env`**) |
-| `./deploy.sh` | Content deploy: **`step_1_copy.sh`** then **`aws s3 sync`** to the site bucket, using keys from **`config/aws.env`** (**`--no-copy`**, **`--dryrun`**) |
+| `./deploy.sh` | Content deploy: **`step_1_copy.sh`** then **`tf-apply.sh`** (uploads **`combined/`** via **`terraform/site_files.tf`**, keys from **`config/aws.env`**). **`--no-copy`**, **`--plan`**, extra args go to Terraform |
 | `./scripts/tf-fmt-validate.sh` | `terraform fmt -recursive` then **`validate`** (does not load **`config/aws.env`**). **`terraform validate`** does not read **`.tfvars`** files; use **`tf-plan.sh`** for a full check with **`config/terraform.tfvars`**. If no tfvars file exists, sets a placeholder **`TF_VAR_s3_bucket_name`** for validate. **`--check`** runs **`fmt -check`** only (fails if formatting is needed) |
-| `./scripts/list-tagged-resources.sh` | Lists tagged resources (default region **`us-east-1`**). Override **`LIST_TAG_REGIONS`** if you use a forked multi-region setup |
+| `./scripts/list-tagged-resources.sh` | Lists the resources this stack manages (**`terraform state list`**; no AWS CLI) |
 | `./scripts/run-tests.sh` | Runs **`bash -n`** on scripts, **`tf-fmt-validate --check`**, and **`combined/test_site.py`** against a local server (optional **`RUN_TERRAFORM_PLAN=1`** for **`terraform plan`** when AWS credentials exist) |
 | `./scripts/apply-path-redirects.sh` | Deploy hidden path redirects: **`tf-fmt-validate`** → **`tf-plan`** → **`tf-apply`** (see [Hidden path redirects](#hidden-path-redirects-optional)) |
 | `./scripts/verify-path-redirects.sh` | **`curl`** checks that configured redirects return **302** and **`/about/`** still returns **200** |
@@ -606,15 +599,15 @@ To run the site test alone with your own server: **`BASE=http://127.0.0.1:8080 p
 
 ## Summary checklist
 
-1. Clone repo; install Terraform (satisfies **`~> 1.14.7`** in `terraform/versions.tf`) and optional AWS CLI.  
+1. Clone repo; install Terraform (satisfies **`~> 1.14.7`** in `terraform/versions.tf`); no AWS CLI needed.  
 2. Create IAM access keys; put them in **`config/aws.env`** (**never commit**); set **`AWS_DEFAULT_REGION=us-east-1`**.  
 3. Copy **`config/terraform.tfvars.example`** → **`config/terraform.tfvars`**; set **unique `s3_bucket_name`** and **`domain_names`** if needed (defaults: **nicketuttarwar.com** + **www**).  
 4. **`./scripts/tf-init.sh`** → **`./scripts/tf-plan.sh`** → **`./scripts/tf-apply-phase1.sh`** (ends without waiting on DNS).  
 5. In **Network Solutions**, add **ACM validation** CNAMEs; in **ACM** (us-east-1), wait until the cert is **Issued** (or run **`./scripts/check-acm-dns.sh`** for the console link); then **`./scripts/tf-apply.sh`** to create **CloudFront** (S3 **website** origin), **public-read bucket policy**, and the rest.  
 6. In **Network Solutions**, add **website** CNAMEs (`www` → **`cloudfront_domain_name`**) and handle **apex** (forwarding or ALIAS-style).  
-7. Run **`./deploy.sh`** to sync your **`combined/`** tree (caching is disabled, so no CloudFront invalidation is needed); test **HTTPS** and subpaths such as **`/about/`** in the browser.  
+7. Run **`./deploy.sh`** to upload your **`combined/`** tree through Terraform, then commit **`terraform/state/terraform.tfstate`** (caching is disabled, so no CloudFront invalidation is needed); test **HTTPS** and subpaths such as **`/about/`** in the browser.  
 8. To tear everything down: **`./scripts/destroy-stack.sh`** (or **`./scripts/tf-destroy.sh`**).
 
-**Legacy state:** If you previously used older Terraform in this repo with differently named resources, see **`terraform/moved.tf`** for address migrations. After changing **`project_name`** from an earlier default (e.g. to **`website`**), run **`terraform plan`** and update tags in AWS if you rely on the **Project** tag for scripts such as **`list-tagged-resources.sh`**.
+**Legacy state:** If you previously used older Terraform in this repo with differently named resources, see **`terraform/moved.tf`** for address migrations. After changing **`project_name`** from an earlier default (e.g. to **`website`**), run **`terraform plan`** and update tags in AWS if you rely on the **Project** tag.
 
 You can add credentials and run the steps in order; no Certbot or manual TLS key generation is required for this AWS setup.
