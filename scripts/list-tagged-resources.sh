@@ -43,6 +43,8 @@ if ! command -v aws >/dev/null 2>&1; then
   exit 0
 fi
 
+terraform_common_source_aws_env
+
 LIST_TAG_REGIONS="${LIST_TAG_REGIONS:-us-east-1}"
 tf_log "Regions: ${LIST_TAG_REGIONS} (set LIST_TAG_REGIONS to add more)"
 
